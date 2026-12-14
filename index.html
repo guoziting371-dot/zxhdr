@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>测测你适合什么样的恋人 · 专属理想型档案</title>
+  <style>
+    :root {
+      --bg-deep: #14112E;
+      --bg-mid: #1D1742;
+      --bg-card: rgba(30, 24, 66, 0.72);
+      --bg-card-strong: rgba(24, 19, 54, 0.88);
+      --accent-pink: #EC4899;
+      --accent-purple: #A855F7;
+      --accent-cyan: #38BDF8;
+      --accent-gold: #FBBF24;
+      --text-main: #F8FAFC;
+      --text-sub: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border-glass: rgba(248, 250, 252, 0.14);
+      --border-glow: rgba(236, 72, 153, 0.45);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* 动态星轨背景 */
+    .cosmos-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(236, 72, 153, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 82% 22%, rgba(168, 85, 247, 0.2) 0%, transparent 46%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.14) 0%, transparent 50%),
+        linear-gradient(165deg, #0E0B24 0%, #14112E 48%, #1C1440 100%);
+    }
+
+    .orbit-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(248, 250, 252, 0.1);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: orbitSpin 60s linear infinite;
+    }
+    .orbit-ring.r1 { width: 420px; height: 420px; animation-duration: 48s; }
+    .orbit-ring.r2 { width: 680px; height: 680px; border-style: solid; border-color: rgba(236, 72, 153, 0.1); animation-duration: 75s; animation-direction: reverse; }
+    .orbit-ring.r3 { width: 960px; height: 960px; animation-duration: 110s; }
+
+    .orbit-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-pink);
+      box-shadow: 0 0 12px var(--accent-pink);
+      top: -3px;
+      left: 50%;
+    }
+    .orbit-ring.r2 .orbit-dot {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 12px var(--accent-cyan);
+      top: 50%;
+      left: -3px;
+    }
+
+    #starfield {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* 主容器 */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 16px 40px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 玻璃拟态卡片 */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(6, 4, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .scene {
+      display: none;
+      animation: fadeSlideUp 0.35s ease-out;
+    }
+    .scene.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 顶部徽章与标题 */
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(236, 72, 153, 0.14);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      color: #F9A8D4;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-title {
+      margin: 14px 0 8px;
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.28;
+      background: linear-gradient(135deg, #F8FAFC 15%, #F472B6 60%, #C084FC 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    /* 表单控件 */
+    .form-section {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+    .form-label span.hint {
+      font-weight: 400;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-glass);
+      background: rgba(15, 12, 38, 0.65);
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .text-input::placeholder { color: var(--text-muted); }
+    .text-input:focus {
+      border-color: var(--accent-pink);
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18);
+    }
+
+    /* 胶囊选择网格 */
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill-grid.cols-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .pill-grid.cols-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-sub);
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(248, 250, 252, 0.28);
+    }
+    .pill-btn.selected {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(168, 85, 247, 0.28));
+      border-color: var(--accent-pink);
+      color: #FFF;
+      font-weight: 600;
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.22);
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    /* 主按钮 */
+    .primary-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #EC4899 0%, #9333EA 100%);
+      color: #FFFFFF;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(236, 72, 153, 0.34);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .primary-btn:active { transform: scale(0.98); }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .secondary-btn:hover { background: rgba(255, 255, 255, 0.11); }
+
+    /* Step 2 答题页顶部状态栏 */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card-strong);
+      border: 1px solid var(--border-glass);
+    }
+    .back-mini-btn {
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-sub);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .back-mini-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #EC4899, #A855F7, #38BDF8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .question-card {
+      padding: 22px 18px;
+    }
+    .q-index-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #F472B6;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .q-title {
+      margin: 0 0 18px;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-main);
+      font-size: 14.5px;
+      line-height: 1.5;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: all 0.16s ease;
+    }
+    .option-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(236, 72, 153, 0.45);
+    }
+    .option-btn.active {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(168, 85, 247, 0.25));
+      border-color: var(--accent-pink);
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.25);
+    }
+    .option-key {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #F9A8D4;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .option-btn.active .option-key {
+      background: var(--accent-pink);
+      color: #FFF;
+    }
+
+    /* 结果档案海报区 */
+    .result-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .poster-header {
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .archive-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .meta-chip {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-sub);
+    }
+    .meta-chip.highlight {
+      background: rgba(236, 72, 153, 0.18);
+      border-color: rgba(236, 72, 153, 0.45);
+      color: #FBCFE8;
+      font-weight: 600;
+    }
+
+    .chibi-stage {
+      width: 190px;
+      height: 190px;
+      margin: 4px auto 10px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chibi-glow {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.34) 0%, rgba(168, 85, 247, 0.14) 55%, transparent 75%);
+      filter: blur(8px);
+      animation: pulseGlow 3.6s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.96); opacity: 0.78; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .chibi-stage svg {
+      position: relative;
+      z-index: 1;
+      width: 184px;
+      height: 184px;
+      drop-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+    }
+
+    .archetype-kicker {
+      font-size: 12px;
+      color: #F472B6;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+    .archetype-title {
+      margin: 4px 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FFFFFF 10%, #F9A8D4 60%, #C084FC 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .archetype-tagline {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    /* 双向重力 vs 漂浮进度条 */
+    .gravity-box {
+      background: rgba(12, 9, 32, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      text-align: left;
+    }
+    .gravity-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .g-label { color: #F472B6; }
+    .f-label { color: #38BDF8; }
+    .gravity-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.35);
+      overflow: hidden;
+      display: flex;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+    .gravity-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #EC4899, #A855F7);
+      border-radius: 999px 0 0 999px;
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gravity-desc {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 内容专栏卡片 */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0 0 10px;
+    }
+    .section-heading .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-pink);
+      box-shadow: 0 0 8px var(--accent-pink);
+    }
+    .section-body {
+      margin: 0;
+      font-size: 13.8px;
+      color: var(--text-sub);
+      line-height: 1.72;
+    }
+
+    .appearance-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .app-tag {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: rgba(168, 85, 247, 0.2);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #E9D5FF;
+    }
+
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .radar-svg {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+    }
+    .dim-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .dim-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+    }
+    .dim-item strong { color: #F9A8D4; }
+
+    .manual-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .manual-row {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--accent-pink);
+      border-radius: 0 10px 10px 0;
+      padding: 9px 12px;
+      font-size: 13.2px;
+      color: var(--text-sub);
+    }
+    .manual-row strong {
+      display: block;
+      color: var(--text-main);
+      font-size: 12.5px;
+      margin-bottom: 2px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(24, 19, 54, 0.96);
+      border: 1px solid var(--accent-pink);
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 长图预览弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 6, 22, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      max-width: 440px;
+      width: 100%;
+      max-height: 88vh;
+      background: #1B163D;
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .modal-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFF;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .poster-preview-scroll {
+      overflow-y: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .poster-preview-scroll img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="cosmos-bg" aria-hidden="true">
+    <canvas id="starfield"></canvas>
+    <div class="orbit-ring r1"><div class="orbit-dot"></div></div>
+    <div class="orbit-ring r2"><div class="orbit-dot"></div></div>
+    <div class="orbit-ring r3"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <main class="app-shell">
+    <!-- STEP 1: 前置个人印象输入页 -->
+    <section id="scene-step1" class="scene active">
+      <div class="glass-card">
+        <div class="brand-badge">✦ 星轨心动档案 · 理想型测试</div>
+        <h1 class="hero-title">测测你适合什么样的恋人<br />解锁你的宿命理想型</h1>
+        <p class="hero-sub">从第一眼心动气场到 26 个潜意识瞬间，悄然揭秘你在亲密关系里的隐藏面貌，测出真正与你灵魂契合的理想型恋人。</p>
+
+        <div class="form-section">
+          <label class="form-label" for="nicknameInput">
+            你的昵称 / 代号 <span class="hint">将印在结果档案上</span>
+          </label>
+          <input id="nicknameInput" class="text-input" type="text" maxlength="16" placeholder="输入昵称（例如：星野 / 小鹿）" />
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">当前感情状态 <span class="hint">单选</span></div>
+          <div class="pill-grid cols-2" id="statusGrid"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">自我认知 MBTI <span class="hint">用于性格修正评语</span></div>
+          <div class="pill-grid cols-4" id="mbtiGrid"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">第一眼视觉气场 <span class="hint">影响外观画像与立绘神态</span></div>
+          <div class="pill-grid" id="auraGrid"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-label">日常穿搭色系 <span class="hint">决定 Q 版立绘配色</span></div>
+          <div class="pill-grid cols-2" id="outfitGrid"></div>
+        </div>
+
+        <button class="primary-btn" id="startQuizBtn" type="button">
+          开启 26 道心动潜意识测试 →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: 26 道恋爱重力与性格测试题 -->
+    <section id="scene-step2" class="scene">
+      <div class="quiz-topbar">
+        <button class="back-mini-btn" id="prevQuestionBtn" type="button">← 上一题</button>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progressLabel">第 1 / 26 题</span>
+            <span id="progressPercent">4%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card question-card">
+        <div class="q-index-tag" id="qTag">QUESTION 01</div>
+        <h2 class="q-title" id="qTitle">题目加载中...</h2>
+        <div class="options-list" id="optionsList"></div>
+      </div>
+    </section>
+
+    <!-- STEP 3: 结果画像档案 -->
+    <section id="scene-result" class="scene">
+      <div class="result-stack">
+        <!-- 核心档案卡 -->
+        <div class="glass-card poster-header">
+          <div class="archive-meta-row" id="archiveMetaRow"></div>
+          <div class="chibi-stage">
+            <div class="chibi-glow"></div>
+            <div id="chibiSvgHost"></div>
+          </div>
+          <div class="archetype-kicker">✦ 专属恋爱系别档案 ✦</div>
+          <h2 class="archetype-title" id="resultTitle"></h2>
+          <p class="archetype-tagline" id="resultTagline"></p>
+
+          <div class="gravity-box">
+            <div class="gravity-labels">
+              <span class="g-label" id="gravityLabel">地心重力 0%</span>
+              <span class="f-label" id="floatLabel">漂浮边界 0%</span>
+            </div>
+            <div class="gravity-bar">
+              <div class="gravity-fill" id="gravityFill"></div>
+            </div>
+            <p class="gravity-desc" id="gravityDesc"></p>
+          </div>
+        </div>
+
+        <!-- 专属外貌与视觉画像 -->
+        <div class="glass-card">
+          <h3 class="section-heading"><span class="dot"></span>专属外貌与视觉画像</h3>
+          <div class="appearance-tags" id="appearanceTags"></div>
+          <p class="section-body" id="appearanceBody"></p>
+        </div>
+
+        <!-- 6 维恋爱雷达图 -->
+        <div class="glass-card">
+          <h3 class="section-heading"><span class="dot"></span>6 维恋爱引力雷达</h3>
+          <div class="radar-wrap">
+            <div id="radarHost" style="width:100%;display:flex;justify-content:center;"></div>
+            <div class="dim-grid" id="dimGrid"></div>
+          </div>
+        </div>
+
+        <!-- MBTI 恋爱修正评语 -->
+        <div class="glass-card">
+          <h3 class="section-heading"><span class="dot"></span>MBTI 恋爱修正评语</h3>
+          <p class="section-body" id="mbtiCommentBody"></p>
+        </div>
+
+        <!-- 灵魂共振伴侣与恋爱使用说明书 -->
+        <div class="glass-card">
+          <h3 class="section-heading"><span class="dot"></span>灵魂共振伴侣 & 恋爱使用说明书</h3>
+          <div class="manual-list" id="manualList"></div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-row">
+          <button class="primary-btn" id="savePosterBtn" type="button">保存高清画像长图</button>
+          <button class="secondary-btn" id="restartBtn" type="button">重新测试</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 高清长图预览弹窗 -->
+  <div class="modal-backdrop" id="posterModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>高清恋爱画像长图已生成（长按或点击下载）</span>
+        <button class="modal-close" id="closeModalBtn" type="button">×</button>
+      </div>
+      <div class="poster-preview-scroll">
+        <img id="posterPreviewImg" alt="恋爱画像长图" />
+      </div>
+      <button class="primary-btn" id="downloadPosterBtn" type="button">下载 PNG 图片</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ================== 1. 星轨背景粒子 ==================
+      const starCanvas = document.getElementById('starfield');
+      const sCtx = starCanvas.getContext('2d');
+      let stars = [];
+      function initStars() {
+        starCanvas.width = window.innerWidth;
+        starCanvas.height = window.innerHeight;
+        const count = Math.min(90, Math.floor((starCanvas.width * starCanvas.height) / 11000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * starCanvas.width,
+          y: Math.random() * starCanvas.height,
+          r: Math.random() * 1.5 + 0.4,
+          a: Math.random() * 0.7 + 0.2,
+          da: (Math.random() * 0.015 + 0.004) * (Math.random() > 0.5 ? 1 : -1)
+        }));
+      }
+      function drawStars() {
+        sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+        for (const st of stars) {
+          st.a += st.da;
+          if (st.a > 0.95 || st.a < 0.15) st.da *= -1;
+          sCtx.beginPath();
+          sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          sCtx.fillStyle = `rgba(248, 250, 252, ${st.a.toFixed(2)})`;
+          sCtx.fill();
+        }
+        requestAnimationFrame(drawStars);
+      }
+      window.addEventListener('resize', initStars);
+      initStars();
+      drawStars();
+
+      // ================== 2. 配置数据 ==================
+      const STATUS_OPTIONS = ['母胎单身', '暧昧拉扯', '热恋中', '稳定长跑'];
+      const MBTI_OPTIONS = [
+        'INFP', 'INFJ', 'INTP', 'INTJ',
+        'ISFP', 'ISFJ', 'ISTP', 'ISTJ',
+        'ENFP', 'ENFJ', 'ENTP', 'ENTJ',
+        'ESFP', 'ESFJ', 'ESTP', 'ESTJ',
+        '不确定'
+      ];
+      const AURA_OPTIONS = ['清冷疏离', '温柔邻家', '明艳浓颜', '阳光少年感', '慵懒厌世感'];
+      const OUTFIT_OPTIONS = [
+        { name: '黑白极简', dot: '#1E293B', top: '#27273A', trim: '#E2E8F0', accent: '#94A3B8', style: 'coat' },
+        { name: '大地美拉德', dot: '#B45309', top: '#78350F', trim: '#FDE68A', accent: '#D97706', style: 'knit' },
+        { name: '温柔浅色系', dot: '#F9A8D4', top: '#FCE7F3', trim: '#F472B6', accent: '#C084FC', style: 'cardigan' },
+        { name: '活力街头风', dot: '#38BDF8', top: '#1E3A8A', trim: '#38BDF8', accent: '#F43F5E', style: 'hoodie' }
+      ];
+
+      // 26 道题库（界面隐藏内部分值标签）
+      const QUESTIONS = [
+        {
+          q: '当你真正对一个人动心时，你心里最真实的渴望是？',
+          opts: [
+            { k: 'A', t: '想把他拉进我的轨道里，恨不得每天 24 小时知道他在干嘛', s: { G: 3 } },
+            { k: 'B', t: '喜欢归喜欢，但我们各自依然要像两颗独立的小行星一样自转', s: { F: 3 } },
+            { k: 'C', t: '直接告诉他我喜欢他，每天都要用行动让他感受到', s: { D: 3 } },
+            { k: 'D', t: '默默记住他所有的小习惯，在背后替他挡掉所有麻烦', s: { S: 3 } }
+          ]
+        },
+        {
+          q: '如果喜欢的人突然连续 6 个小时没有回你消息，也没发朋友圈，你的状态是？',
+          opts: [
+            { k: 'A', t: '表面装作若无其事，其实每隔十分钟解锁一次手机，脑补一百种可能', s: { G: 3 } },
+            { k: 'B', t: '完全没注意时间，等我忙完自己的事发现他还没回再顺手问一句', s: { F: 3 } },
+            { k: 'C', t: '直接弹个语音或者发个表情包问：“喂，失踪人口回归了没？”', s: { D: 3 } },
+            { k: 'D', t: '先冷静分析他今天是不是要开会或出差，决定不打扰等他忙完', s: { R: 3 } }
+          ]
+        },
+        {
+          q: '听到对方无意间提起“以前的前任”或者某个关系不错的异性朋友，你会？',
+          opts: [
+            { k: 'A', t: '瞬间胸口发紧，嘴上不说但心里开始疯狂对比、醋意翻涌', s: { G: 3 } },
+            { k: 'B', t: '觉得很正常啊，每个人都有过去和自己的社交圈', s: { F: 3 } },
+            { k: 'C', t: '当场半开玩笑直接问清楚：“你们现在还有联系吗？”', s: { D: 3 } },
+            { k: 'D', t: '表面微笑听着，暗中记在心里观察他现在的边界感', s: { R: 3 } }
+          ]
+        },
+        {
+          q: '你觉得自己在恋爱中释放出的“爱意重量”，更接近下面哪种形容？',
+          opts: [
+            { k: 'A', t: '像地心引力一样沉重且浓烈，一旦爱上就很难轻易抽身', s: { G: 3 } },
+            { k: 'B', t: '像夏天的微风一样轻盈，开心就在一起，累了也可以随时放手', s: { F: 3 } },
+            { k: 'C', t: '像一杯现煮的热美式，浓烈、直接、不搞虚头巴脑的拉扯', s: { D: 3 } },
+            { k: 'D', t: '像大海深处的水流，表面平静但底下全是托举你的力量', s: { S: 3 } }
+          ]
+        },
+        {
+          q: '如果对方提出“这个周末我想自己一个人待两天打游戏/放空”，你的反应是？',
+          opts: [
+            { k: 'A', t: '嘴上说好，心里其实超级失落，怀疑他是不是没那么喜欢我了', s: { G: 3 } },
+            { k: 'B', t: '太好了！我刚好也想一个人安静追剧看书做自己的事', s: { F: 3 } },
+            { k: 'C', t: '讨价还价：“行吧，那周日晚上必须留两小时给我贴贴！”', s: { D: 2, G: 1 } },
+            { k: 'D', t: '尊重他的充电需求，顺便给他点好喜欢的零食不打扰他', s: { S: 3 } }
+          ]
+        },
+        {
+          q: '你在一段关系里最容易陷入的内耗是？',
+          opts: [
+            { k: 'A', t: '“他回消息少了两个字，是不是对我冷淡了？”', s: { G: 3, A: 1 } },
+            { k: 'B', t: '“他每天粘着我问东问西，我感觉快窒息没有空间了”', s: { F: 3 } },
+            { k: 'C', t: '“为什么他有话不直说，非要让我猜来猜去好烦！”', s: { D: 3 } },
+            { k: 'D', t: '“我们未来的现实规划好像不在同一个频道上”', s: { R: 3 } }
+          ]
+        },
+        {
+          q: '约会见面时，对方的一个小动作瞬间击中了你，你觉得最可能是？',
+          opts: [
+            { k: 'A', t: '他突然低头凑近你耳边说：“今晚只能看着我一个人”', s: { G: 3, A: 1 } },
+            { k: 'B', t: '你们各自看风景没说话，但他随手牵住了你的指尖', s: { F: 2, A: 2 } },
+            { k: 'C', t: '刚见面他就冲过来给你一个大大的熊抱并狂夸你好看', s: { D: 3 } },
+            { k: 'D', t: '过马路时他自然地把你拉到内侧，手里拎着你爱喝的热饮', s: { S: 3 } }
+          ]
+        },
+        {
+          q: '如果对方因为工作或学业要出国/去外地一年，你的真实想法是？',
+          opts: [
+            { k: 'A', t: '超级崩溃，要么我跟着去，要么每天必须视频不然很难撑下去', s: { G: 3 } },
+            { k: 'B', t: '虽然舍不得，但正好各自努力成长，异地反而有神秘感', s: { F: 3 } },
+            { k: 'C', t: '立刻和对方坐下来认真规划见面频率和一年后的去留方案', s: { R: 3, S: 2 } },
+            { k: 'D', t: '心里极其浪漫悲壮，开始幻想车站送别和重逢的电影画面', s: { A: 3 } }
+          ]
+        },
+        {
+          q: '吵架时，如果对方摔门而出或者彻底冷暴力不说话，你会？',
+          opts: [
+            { k: 'A', t: '情绪直接崩溃，既愤怒又害怕失去，忍不住一直发消息逼他回应', s: { G: 3 } },
+            { k: 'B', t: '行，那我也冷静，谁先低头算谁输，各自待着吧', s: { F: 3, R: 1 } },
+            { k: 'C', t: '直接追出去或者打电话：“今天必须把话说清楚，不许冷战！”', s: { D: 3 } },
+            { k: 'D', t: '自己躲在角落流眼泪，觉得他一点也不心疼我', s: { A: 3 } }
+          ]
+        },
+        {
+          q: '你理想中的“最高级安全感”来源是？',
+          opts: [
+            { k: 'A', t: '手机密码互相知道、报备透明、永远第一时间偏爱我', s: { G: 3 } },
+            { k: 'B', t: '我自己经济和精神足够独立，不管谁离开我都能过得很好', s: { F: 3, R: 2 } },
+            { k: 'C', t: '任何问题摆在台面上直接沟通，不藏着掖着', s: { D: 3 } },
+            { k: 'D', t: '无论发生什么天大的事，转身时他永远稳稳站在我身后', s: { S: 3 } }
+          ]
+        },
+        {
+          q: '在刚认识不久的暧昧期，如果察觉到对方也在同时接触其他人，你会？',
+          opts: [
+            { k: 'A', t: '占有欲瞬间炸裂，要么直接逼他二选一，要么狠心彻底拉黑', s: { G: 3 } },
+            { k: 'B', t: '没关系呀，本来也还没确立关系，我也多看看别的帅哥美女', s: { F: 3 } },
+            { k: 'C', t: '直接摊牌问清楚：“你到底是怎么想的？我不想浪费时间”', s: { D: 3, R: 1 } },
+            { k: 'D', t: '冷静减分并迅速抽离投入度，转身止损', s: { R: 3 } }
+          ]
+        },
+        {
+          q: '别人评价你谈恋爱前后最大的反差通常是？',
+          opts: [
+            { k: 'A', t: '平时看着挺高冷独立，一谈恋爱秒变粘人醋精/控制狂', s: { G: 3 } },
+            { k: 'B', t: '谈了恋爱跟没谈一样，依然潇洒自由行踪不定', s: { F: 3 } },
+            { k: 'C', t: '平时害羞内敛，面对喜欢的人却勇敢得像换了个人', s: { D: 3 } },
+            { k: 'D', t: '平时大大咧咧，谈起恋爱却变得无比细心会照顾人', s: { S: 3 } }
+          ]
+        },
+        {
+          q: '你在感情里能接受“完全透明、毫无秘密”的关系吗？',
+          opts: [
+            { k: 'A', t: '必须的！相爱就应该互相交出全部底牌，连手机相册都能共享', s: { G: 3 } },
+            { k: 'B', t: '绝对不行！每个人必须保留一块谁也不能碰的精神自留地', s: { F: 3 } },
+            { k: 'C', t: '重要的事坦诚就行，琐碎小事没必要全汇报', s: { R: 3 } },
+            { k: 'D', t: '只要他想看我都可以给，我本身就是个透明人', s: { D: 3 } }
+          ]
+        },
+        {
+          q: '当你发现自己爱得比对方更深（失去平衡）时，你的本能反应是？',
+          opts: [
+            { k: 'A', t: '会更用力地抓紧他，甚至愿意委屈自己去迎合他的喜好', s: { G: 3 } },
+            { k: 'B', t: '警铃大作！立刻强迫自己降温抽离，绝不允许自己当舔狗', s: { F: 2, R: 3 } },
+            { k: 'C', t: '直接跟他说：“我觉得我最近太喜欢你了，你也得给我多一点回应”', s: { D: 3 } },
+            { k: 'D', t: '只要他还对我好，付出多一点我也心甘情愿', s: { S: 3 } }
+          ]
+        },
+        {
+          q: '你更偏爱哪种类型的“浪漫”？',
+          opts: [
+            { k: 'A', t: '带有唯一性和占有欲的偏爱，比如“你是我的”', s: { G: 3 } },
+            { k: 'B', t: '没有负担的轻松惊喜，比如突然说“走，去看海吧”', s: { F: 3, A: 1 } },
+            { k: 'C', t: '直球炙热的告白和当众牵手拥抱', s: { D: 3 } },
+            { k: 'D', t: '细水长流的细节，比如记住你生理期、随手剥好的虾', s: { S: 3 } }
+          ]
+        },
+        {
+          q: '如果要你删除前任或暧昧对象的所有联系方式，你的态度是？',
+          opts: [
+            { k: 'A', t: '恋爱第一天不用对方说我自己就全删光了，也要求对方必须删', s: { G: 3 } },
+            { k: 'B', t: '没必要专门删吧，不联系不就相当于透明人了吗', s: { F: 3 } },
+            { k: 'C', t: '只要现对象介意，我二话不说当面删掉让他安心', s: { D: 2, S: 2 } },
+            { k: 'D', t: '早就没有任何情感波动，留着只是懒得清理列表', s: { R: 3 } }
+          ]
+        },
+        {
+          q: '约会结束后各自回家，你在地铁/出租车上脑子里通常在想？',
+          opts: [
+            { k: 'A', t: '疯狂回味刚刚每一个眼神和对话，已经开始想他并数着下次见面', s: { G: 3, A: 1 } },
+            { k: 'B', t: '戴上耳机听歌放空，享受短暂回归独处的快乐', s: { F: 3 } },
+            { k: 'C', t: '一路上都在给他发消息分享刚才搞笑的瞬间', s: { D: 3 } },
+            { k: 'D', t: '确认他是不是已经安全到家，顺便安排好明天的日程', s: { S: 3, R: 1 } }
+          ]
+        },
+        {
+          q: '你对“吃醋”这件事的真实表现是？',
+          opts: [
+            { k: 'A', t: '醋坛子打翻会变得很敏感甚至阴阳怪气，需要对方哄很久', s: { G: 3 } },
+            { k: 'B', t: '几乎很少吃醋，觉得自信的人根本不需要吃醋', s: { F: 3, R: 1 } },
+            { k: 'C', t: '当场直接说“我吃醋了，快哄我”', s: { D: 3 } },
+            { k: 'D', t: '自己默默消化，但如果触及底线会直接扣分淘汰', s: { R: 3 } }
+          ]
+        },
+        {
+          q: '如果用一种自然现象形容你爱一个人到极致时的样子，你选？',
+          opts: [
+            { k: 'A', t: '黑洞——强大的引力让周围所有光芒都只向我坍缩', s: { G: 3 } },
+            { k: 'B', t: '高空的云——风来了就聚在一起，风散了也能自在飘浮', s: { F: 3 } },
+            { k: 'C', t: '盛夏正午的雷阵雨——来得猛烈痛快，毫不掩饰', s: { D: 3 } },
+            { k: 'D', t: '夜晚的月光——静静照亮他走过的每一段夜路', s: { A: 3, S: 1 } }
+          ]
+        },
+        {
+          q: '假如你们的恋爱关系是一场游戏，你最害怕看到哪个结局提示？',
+          opts: [
+            { k: 'A', t: '“对方已注销账号，你们的羁绊彻底归零”', s: { G: 3 } },
+            { k: 'B', t: '“你已被永久锁定在固定地图，无法自由探索”', s: { F: 3 } },
+            { k: 'C', t: '“所有对话均被加密，无法读取对方真实想法”', s: { D: 3 } },
+            { k: 'D', t: '“对方情绪值持续不稳定，系统即将崩溃”', s: { R: 3, S: 1 } }
+          ]
+        },
+        {
+          q: '在亲密关系里，你对“肢体接触（贴贴/抱抱）”的需求度是？',
+          opts: [
+            { k: 'A', t: '极度渴望！待在一起就想挂在他身上吸他的味道', s: { G: 3, D: 1 } },
+            { k: 'B', t: '适可而止，热的时候或者烦的时候别碰我', s: { F: 3 } },
+            { k: 'C', t: '开心了就抱，难过了也要抱，很自然的本能', s: { D: 3 } },
+            { k: 'D', t: '更喜欢安静地靠在一起或者十指紧扣', s: { S: 2, A: 2 } }
+          ]
+        },
+        {
+          q: '如果对方送了你一件非常昂贵但完全不符合你审美的礼物，你会？',
+          opts: [
+            { k: 'A', t: '只要是他费心挑选的，我都会感动得一塌糊涂', s: { A: 3, G: 1 } },
+            { k: 'B', t: '礼貌收下，但心里默默感叹“他好像根本不了解我”', s: { F: 2, R: 2 } },
+            { k: 'C', t: '先夸他大方，然后直白告诉他下次买什么我更喜欢', s: { D: 3 } },
+            { k: 'D', t: '很珍惜他的付出，找机会也回赠他等价值的实用好物', s: { S: 3, R: 1 } }
+          ]
+        },
+        {
+          q: '在外人面前提起你的伴侣时，你最喜欢怎么形容TA？',
+          opts: [
+            { k: 'A', t: '带着浓浓的占有欲说“我家那位”', s: { G: 3 } },
+            { k: 'B', t: '像聊一个很酷的好朋友一样自然提起', s: { F: 3 } },
+            { k: 'C', t: '毫不吝啬地当众夸他：“他对我可好了！”', s: { D: 3 } },
+            { k: 'D', t: '很少在外面细说，只在关键时刻护着他', s: { S: 3 } }
+          ]
+        },
+        {
+          q: '如果有人能让你彻底卸下所有防备，你认为TA一定具备什么特质？',
+          opts: [
+            { k: 'A', t: '比我更浓烈、绝不会离开我的偏爱', s: { G: 3 } },
+            { k: 'B', t: '极度懂我的分寸感，永远不让我觉得窒息', s: { F: 3 } },
+            { k: 'C', t: '坦诚直接、情绪透明、不搞冷暴力', s: { D: 3 } },
+            { k: 'D', t: '情绪超级稳定、实力在线能替我兜底', s: { S: 3, R: 2 } }
+          ]
+        },
+        {
+          q: '设想一下你们已经在一起五年了，你最向往的日常状态是？',
+          opts: [
+            { k: 'A', t: '依然像热恋期一样黏糊，每天睡前必须亲亲抱抱说爱我', s: { G: 3, A: 1 } },
+            { k: 'B', t: '像最好的室友兼灵魂搭子，有各自精彩的生活又彼此陪伴', s: { F: 3 } },
+            { k: 'C', t: '有什么说什么，吵不散也闹不走，热热闹闹过日子', s: { D: 3 } },
+            { k: 'D', t: '一切稳稳当当，彼此成为对方在这个世界上最硬的底气', s: { S: 3, R: 1 } }
+          ]
+        },
+        {
+          q: '（终局引力题）如果必须选一种恋爱模式绑定你未来的一年，你凭本能选？',
+          opts: [
+            { k: 'A', t: '浓烈缠绵、引力拉满的深情绑定', s: { G: 3 } },
+            { k: 'B', t: '轻盈自由、互不捆绑的呼吸感恋爱', s: { F: 3 } },
+            { k: 'C', t: '坦荡直球、每天快乐贴贴的阳光恋爱', s: { D: 3 } },
+            { k: 'D', t: '情绪稳定、双向托举的理性长跑', s: { S: 2, R: 2 } }
+          ]
+        }
+      ];
+
+      // 8 大恋爱系别画像库
+      const ARCHETYPES = {
+        blackhole: {
+          id: 'blackhole',
+          title: '深海黑洞 · 极致重力系',
+          tagline: '深情占有欲天花板 · 一旦动心便全力坍缩向你',
+          badgeColor: '#EC4899',
+          personality: '爱上一个人就像开启了黑洞引力场，所有目光与情绪都向对方倾斜。表面也许克制，内心其实敏感、专一且极度渴望唯一偏爱，最害怕冷暴力与敷衍。',
+          partner: '定海神针·稳重守护系 / 太阳风暴·烈日浓人系',
+          trigger: '毫无保留的报备、坚定的偏爱与第一时间秒回',
+          taboo: '冷战失联、在暧昧期与其他异性边界模糊',
+          advice: '把一部分引力留给自己自转，你的深情本身就足够珍贵，不必用委屈来换取留住。',
+          lookBase: '自带微醺故事感与易碎张力；眼神专注时像能把人吸进去的深潭，约会时总会不自觉微微靠向对方，指尖或衣角的小动作里全是藏不住的在乎。'
+        },
+        kite: {
+          id: 'kite',
+          title: '高空风筝 · 轻盈漂浮系',
+          tagline: '高边界感呼吸派 · 爱得清爽自由，走得体面干脆',
+          badgeColor: '#38BDF8',
+          personality: '极度珍视个人精神自留地，讨厌窒息感与高频查岗。你相信最好的亲密关系是两颗独立行星的平行伴飞——聚在一起时开心，各自忙碌时也闪闪发光。',
+          partner: '同频冰雪钻石·智性恋 / 温柔卡皮巴拉守护系',
+          trigger: '尊重你的独处空间、情绪稳定且不道德绑架',
+          taboo: '24 小时连环夺命连环 call、情绪勒索与过度粘人',
+          advice: '偶尔主动落地给对方一个拥抱和一句明确偏爱，能让这份轻盈更加长久。',
+          lookBase: '身上有种干净又抓不住的风感；眼神清亮带着松弛的疏离感，站在人群里像自成一派的独立风景，笑起来有种让人想靠近却不敢轻易打扰的清透感。'
+        },
+        eclipse: {
+          id: 'eclipse',
+          title: '傲娇月食 · 反重力猫系',
+          tagline: '嘴硬心软反差王 · 表面漂浮高冷，背地重力拉满',
+          badgeColor: '#A855F7',
+          personality: '外层披着一层“我无所谓/我很冷静”的反重力外壳，其实心里早就把对方的每一句话反复品读十遍。吃醋了只会默默降温，需要对方读懂你的口是心非。',
+          partner: '摇尾引力·粘人小狗系 / 太阳风暴·烈日浓人系',
+          trigger: '被坚定地拆穿傲娇、偏偏吃你这一套的耐心哄劝',
+          taboo: '敷衍顺着你的气话离开、拿你的高冷当真',
+          advice: '把“算了”换成“我有点想你”，卸下防备的瞬间其实更有杀伤力。',
+          lookBase: '初见带着一点生人勿近的酷感，眼神微挑自带防备气场；但一旦对上喜欢的人、嘴角扬起一点弧度时反差感瞬间拉满，精致细节里藏着小心机。'
+        },
+        sunstorm: {
+          id: 'sunstorm',
+          title: '太阳风暴 · 烈日浓人系',
+          tagline: '直球高能量小太阳 · 爱得坦荡炽热，绝不隔夜内耗',
+          badgeColor: '#F59E0B',
+          personality: '喜欢就秒回贴贴，开心就毫无保留地狂夸，有矛盾当场摊开说清楚。你是关系里的热源，用坦荡与生命力融化对方的所有顾虑。',
+          partner: '深海黑洞·极致重力系 / 定海神针·稳重守护系',
+          trigger: '同样热烈的正向反馈、眼神亮晶晶的崇拜与直球夸奖',
+          taboo: '阴阳怪气冷处理、反复推拉试探不给明确态度',
+          advice: '在释放高能量的同时，留意慢热型伴侣的消化节奏，留一点温柔缓冲。',
+          lookBase: '极具生命力与感染力的明媚长相；眼睛笑起来像弯弯的月牙，肢体语言鲜活自然，站在哪里都是让人移不开眼的视觉中心。'
+        },
+        anchor: {
+          id: 'anchor',
+          title: '定海神针 · 稳重守护系',
+          tagline: '温柔兜底天花板 · 话不多但件件有着落',
+          badgeColor: '#10B981',
+          personality: '情绪极其稳定，不爱把爱挂在嘴边画大饼，而是默默记住伴侣的习惯、在关键时刻替对方撑起一片天。你是所有人最安心的港湾。',
+          partner: '深海黑洞·极致重力系 / 暮色玫瑰·深情浪漫系',
+          trigger: '被依赖被信任、伴侣在细节里表达出的真心感激',
+          taboo: '无理取闹式的反复测试、忽略你沉默付出背后的疲惫',
+          advice: '别总一个人扛下所有压力，偶尔向爱人撒娇示弱，反而能让关系更紧密。',
+          lookBase: '五官周正舒展，自带让人心安的沉稳气场；眼神温和坚定不飘忽，举手投足利落克制，站在身侧就能给人满满的可靠感。'
+        },
+        diamond: {
+          id: 'diamond',
+          title: '冰雪钻石 · 人间清醒智性恋',
+          tagline: '慕强清醒战略家 · 三观契合与共同成长高于一切',
+          badgeColor: '#60A5FA',
+          personality: '恋爱中保持高度理性与审慎，讨厌低质量情绪消耗。你看重精神同频、边界清晰与长期规划，一旦认定对方值得，也会给出极高水准的忠诚。',
+          partner: '同频智性恋 / 定海神针·稳重守护系',
+          trigger: '旗鼓相当的才华与见识、高效透明的沟通能力',
+          taboo: '恋爱脑式失控、逻辑混乱且拒绝沟通的消耗',
+          advice: '爱情里不只有理性最优解，适度允许一点“不划算的心动”，会收获更多惊喜。',
+          lookBase: '轮廓清晰利落，自带“不好惹但很有魅力”的精英感；眼神冷静通透，得体考究的形象让人一眼就觉得极具分寸与质感。'
+        },
+        puppy: {
+          id: 'puppy',
+          title: '摇尾引力 · 粘人小狗系',
+          tagline: '纯情快乐贴贴怪 · 只要给一点阳光就灿烂',
+          badgeColor: '#FB7185',
+          personality: '直接又深情，极度需要抱抱、夸奖和肢体贴贴。在喜欢的人面前藏不住半点委屈和欢喜，只要对方摸摸头，所有小脾气立刻烟消云散。',
+          partner: '傲娇月食·反重力猫系 / 定海神针·稳重守护系',
+          trigger: '摸头杀、大方夸赞、睡前长长的抱抱',
+          taboo: '长时间冷落忽略、敷衍的“嗯嗯哦哦”',
+          advice: '保留这份可贵的赤诚与热烈，同时学着在独处时也给自己一点安全感。',
+          lookBase: '自带减龄少年/少女感，眼神清澈真诚无公害；看到喜欢的人时整个人都像在发光，让人忍不住想伸手揉揉脑袋。'
+        },
+        rose: {
+          id: 'rose',
+          title: '暮色玫瑰 · 深情浪漫系',
+          tagline: '氛围感电影艺术家 · 痴迷眼神拉丝与灵魂共鸣',
+          badgeColor: '#E879F9',
+          personality: '你的爱意像一场慢镜头文艺片，极度看重仪式感、细节审美与情绪共鸣。一个恰到好处的对视或一句温柔的晚安，就足以让你心动很久。',
+          partner: '定海神针·稳重守护系 / 太阳风暴·烈日浓人系',
+          trigger: '用心准备的小仪式、细腻的情绪捕捉与深度夜谈',
+          taboo: '直男式扫兴浇冷水、完全忽视纪念日与生活诗意',
+          advice: '浪漫是生活的滤镜，落地到柴米油盐的坦诚沟通里，玫瑰才不会轻易枯萎。',
+          lookBase: '浑身散发着温柔的文艺滤镜与浪漫氛围感；眼神细腻柔和仿佛带着柔光，一举一动都像电影截图般耐看。'
+        }
+      };
+
+      // ================== 3. 状态管理 ==================
+      const state = {
+        nickname: '',
+        status: '暧昧拉扯',
+        mbti: 'INFP',
+        aura: '清冷疏离',
+        outfit: '黑白极简',
+        currentQ: 0,
+        answers: new Array(QUESTIONS.length).fill(null), // 存储选项索引 0..3
+        result: null
+      };
+
+      // ================== 4. 工具函数 ==================
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      function switchScene(id) {
+        document.querySelectorAll('.scene').forEach(el => el.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ================== 5. 渲染 Step 1 选择项 ==================
+      function renderStep1Pills() {
+        const statusGrid = document.getElementById('statusGrid');
+        statusGrid.innerHTML = '';
+        STATUS_OPTIONS.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill-btn' + (state.status === item ? ' selected' : '');
+          btn.textContent = item;
+          btn.addEventListener('click', () => {
+            state.status = item;
+            renderStep1Pills();
+          });
+          statusGrid.appendChild(btn);
+        });
+
+        const mbtiGrid = document.getElementById('mbtiGrid');
+        mbtiGrid.innerHTML = '';
+        MBTI_OPTIONS.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill-btn' + (state.mbti === item ? ' selected' : '');
+          btn.textContent = item;
+          btn.addEventListener('click', () => {
+            state.mbti = item;
+            renderStep1Pills();
+          });
+          mbtiGrid.appendChild(btn);
+        });
+
+        const auraGrid = document.getElementById('auraGrid');
+        auraGrid.innerHTML = '';
+        AURA_OPTIONS.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill-btn' + (state.aura === item ? ' selected' : '');
+          btn.textContent = item;
+          btn.addEventListener('click', () => {
+            state.aura = item;
+            renderStep1Pills();
+          });
+          auraGrid.appendChild(btn);
+        });
+
+        const outfitGrid = document.getElementById('outfitGrid');
+        outfitGrid.innerHTML = '';
+        OUTFIT_OPTIONS.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill-btn' + (state.outfit === item.name ? ' selected' : '');
+          btn.innerHTML = `<span class="color-dot" style="background:${item.dot}"></span><span>${item.name}</span>`;
+          btn.addEventListener('click', () => {
+            state.outfit = item.name;
+            renderStep1Pills();
+          });
+          outfitGrid.appendChild(btn);
+        });
+      }
+
+      renderStep1Pills();
+
+      document.getElementById('startQuizBtn').addEventListener('click', () => {
+        const raw = document.getElementById('nicknameInput').value.trim();
+        state.nickname = raw || '星野旅人';
+        state.currentQ = 0;
+        switchScene('scene-step2');
+        renderQuestion();
+      });
+
+      // ================== 6. Step 2 答题交互 ==================
+      let autoAdvanceLock = false;
+      function renderQuestion() {
+        const idx = state.currentQ;
+        const total = QUESTIONS.length;
+        const qData = QUESTIONS[idx];
+
+        document.getElementById('progressLabel').textContent = `第 ${idx + 1} / ${total} 题`;
+        const pct = Math.round(((idx + 1) / total) * 100);
+        document.getElementById('progressPercent').textContent = `${pct}%`;
+        document.getElementById('progressFill').style.width = `${pct}%`;
+        document.getElementById('qTag').textContent = `QUESTION ${String(idx + 1).padStart(2, '0')}`;
+        document.getElementById('qTitle').textContent = qData.q;
+        document.getElementById('prevQuestionBtn').disabled = idx === 0;
+
+        const list = document.getElementById('optionsList');
+        list.innerHTML = '';
+        qData.opts.forEach((opt, oIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn' + (state.answers[idx] === oIdx ? ' active' : '');
+          btn.innerHTML = `<span class="option-key">${opt.k}</span><span>${opt.t}</span>`;
+          btn.addEventListener('click', () => {
+            if (autoAdvanceLock) return;
+            autoAdvanceLock = true;
+            state.answers[idx] = oIdx;
+            renderQuestion();
+            setTimeout(() => {
+              autoAdvanceLock = false;
+              if (idx < total - 1) {
+                state.currentQ++;
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              } else {
+                computeResult();
+                renderResult();
+                switchScene('scene-result');
+              }
+            }, 190);
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      document.getElementById('prevQuestionBtn').addEventListener('click', () => {
+        if (state.currentQ > 0 && !autoAdvanceLock) {
+          state.currentQ--;
+          renderQuestion();
+        }
+      });
+
+      // ================== 7. 计分与画像判定引擎 ==================
+      function computeResult() {
+        const scores = { G: 0, F: 0, D: 0, R: 0, A: 0, S: 0 };
+        state.answers.forEach((optIdx, qIdx) => {
+          const picked = QUESTIONS[qIdx].opts[optIdx ?? 0];
+          for (const [dim, val] of Object.entries(picked.s)) {
+            scores[dim] += val;
+          }
+        });
+
+        const gfSum = scores.G + scores.F;
+        const gravityPct = gfSum > 0 ? Math.round((scores.G / gfSum) * 100) : 50;
+        const floatPct = 100 - gravityPct;
+
+        // 归一化各维度百分比（相对理论上限用于雷达图展示）
+        const maxPossible = { G: 64, F: 56, D: 56, R: 34, A: 22, S: 42 };
+        const norm = {};
+        for (const k of Object.keys(scores)) {
+          norm[k] = Math.min(100, Math.max(18, Math.round((scores[k] / maxPossible[k]) * 100)));
+        }
+
+        // 8 大系别匹配
+        const sortedDims = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+        const top1 = sortedDims[0][0];
+        const top2 = sortedDims[1][0];
+
+        let typeKey = 'blackhole';
+        if (top1 === 'G' && gravityPct >= 70) {
+          typeKey = 'blackhole';
+        } else if (top1 === 'F' && floatPct >= 70) {
+          typeKey = 'kite';
+        } else if (
+          (top1 === 'G' && (scores.F >= 14 || scores.R >= 12)) ||
+          ((top1 === 'F' || top1 === 'R') && scores.G >= 18 && gravityPct >= 45 && gravityPct < 70)
+        ) {
+          typeKey = 'eclipse';
+        } else if (top1 === 'D' && scores.G >= 14 && scores.R <= 12) {
+          typeKey = 'puppy';
+        } else if (top1 === 'D' || (scores.D >= 22 && (scores.G >= 14 || scores.A >= 6))) {
+          typeKey = 'sunstorm';
+        } else if (top1 === 'S') {
+          typeKey = 'anchor';
+        } else if (top1 === 'R') {
+          typeKey = 'diamond';
+        } else if (top1 === 'A' || (scores.A >= 9 && scores.G >= 15)) {
+          typeKey = 'rose';
+        } else {
+          const fallbackMap = { G: 'blackhole', F: 'kite', D: 'sunstorm', S: 'anchor', R: 'diamond', A: 'rose' };
+          typeKey = fallbackMap[top1] || 'blackhole';
+        }
+
+        const archetype = ARCHETYPES[typeKey];
+        const mbtiComment = buildMbtiComment(state.mbti, typeKey, gravityPct);
+        const appearanceText = buildAppearanceText(state.aura, state.outfit, archetype);
+
+        state.result = {
+          scores,
+          norm,
+          gravityPct,
+          floatPct,
+          top1,
+          top2,
+          archetype,
+          mbtiComment,
+          appearanceText
+        };
+      }
+
+      function buildMbtiComment(mbti, typeKey, gravityPct) {
+        if (mbti === '不确定') {
+          return `虽然你暂时没有锁定自己的 MBTI，但从测试折射出的 ${gravityPct}% 情感重力来看，你在感情里有着非常清晰的本能趋向：${ARCHETYPES[typeKey].personality}`;
+        }
+        const isIntrovert = mbti.startsWith('I');
+        const isFeeling = mbti.includes('F');
+        const isJudging = mbti.endsWith('J');
+
+        let contrast = '';
+        if (isIntrovert && (typeKey === 'sunstorm' || typeKey === 'puppy')) {
+          contrast = `作为典型内倾型 ${mbti}，你在外人面前或许慢热克制，但一遇到真正喜欢的人就瞬间切换成高能量“直球模式”，这种只对一人开放的反差萌杀伤力极强。`;
+        } else if (!isIntrovert && (typeKey === 'kite' || typeKey === 'eclipse')) {
+          contrast = `外向型 ${mbti} 看似社交力满分、身边朋友众多，但在亲密关系里反而比想象中更需要私人呼吸空间，不喜欢被任何关系轻易捆绑。`;
+        } else if (isFeeling && typeKey === 'diamond') {
+          contrast = `共情力极强的 ${mbti} 却测出了“人间清醒智性恋”，说明你在感情中经历过自我沉淀，既能细腻感知情绪，也绝不会再让自己陷入盲目内耗。`;
+        } else if (!isFeeling && (typeKey === 'blackhole' || typeKey === 'rose')) {
+          contrast = `平时偏理性逻辑的 ${mbti}，一旦真正动心就会展现出惊人的深情与浪漫底色——理智只用来对待世界，柔软与占有欲全留给了爱人。`;
+        } else {
+          contrast = `${mbti} 的底层性格与你的恋爱引力高度同频：${isJudging ? '重视承诺与稳定预期，喜欢一切都有回应的笃定感' : '保留着灵动与弹性，更看重相处时的真实心动与呼吸感'}。`;
+        }
+        return `${contrast} 结合「${ARCHETYPES[typeKey].title}」特质，你的爱意既有辨识度，也有属于自己的节奏。`;
+      }
+
+      function buildAppearanceText(aura, outfit, archetype) {
+        const auraDesc = {
+          '清冷疏离': '自带微凉月光般的清冷骨相与距离感，初见时眼神安静不易读懂',
+          '温柔邻家': '眉眼线条柔和亲切，笑起来自带让人卸下防备的治愈暖意',
+          '明艳浓颜': '五官存在感与视觉冲击力拉满，在人群中一眼就能被锁定焦点',
+          '阳光少年感': '神态清爽干净、充满灵动生命力，眼底总像藏着细碎的光',
+          '慵懒厌世感': '带着漫不经心的松弛感与高级微醺氛围，越看越有故事张力'
+        }[aura] || '';
+
+        const outfitDesc = {
+          '黑白极简': '常以利落剪裁的黑白极简单品勾勒轮廓，克制中透出高级质感',
+          '大地美拉德': '偏爱暖调焦糖与大地色系叠穿，像秋日午后般复古耐看',
+          '温柔浅色系': '钟爱奶杏、浅粉或雾蓝等低饱和柔色调，衬得整个人柔软又通透',
+          '活力街头风': '擅长用廓形卫衣或撞色潮流单品释放个性，动感与态度兼备'
+        }[outfit] || '';
+
+        return `第一眼望过去，你${auraDesc}；日常${outfitDesc}。而在「${archetype.title}」的恋爱引力加持下，你的外在形象还会叠加一层独特反差——${archetype.lookBase}`;
+      }
+
+      // ================== 8. 动态 Q 版人物立绘 SVG 生成器 ==================
+      function buildChibiSvg(aura, outfitName, typeKey) {
+        const outfit = OUTFIT_OPTIONS.find(o => o.name === outfitName) || OUTFIT_OPTIONS[0];
+        const arch = ARCHETYPES[typeKey];
+
+        // 发型与发色按气场区分
+        const hairStyles = {
+          '清冷疏离': { color: '#1E1B4B', back: 'M46 72 Q42 128 56 138 L144 138 Q158 128 154 72 Q150 28 100 28 Q50 28 46 72 Z', bangs: 'M54 66 Q75 44 100 58 Q126 44 146 66 Q135 40 100 36 Q65 40 54 66 Z' },
+          '温柔邻家': { color: '#451A03', back: 'M48 76 Q44 124 62 132 L138 132 Q156 124 152 76 Q146 30 100 30 Q54 30 48 76 Z', bangs: 'M56 64 Q80 54 100 62 Q120 54 144 64 Q134 38 100 36 Q66 38 56 64 Z' },
+          '明艳浓颜': { color: '#3B0764', back: 'M42 74 Q36 135 54 146 L146 146 Q164 135 158 74 Q152 26 100 26 Q48 26 42 74 Z', bangs: 'M52 68 Q78 38 106 56 Q128 42 148 66 Q136 34 100 32 Q64 34 52 68 Z' },
+          '阳光少年感': { color: '#292524', back: 'M52 74 Q50 104 62 110 L138 110 Q150 104 148 74 Q146 30 100 30 Q54 30 52 74 Z', bangs: 'M54 66 L72 48 L84 62 L100 44 L116 62 L130 48 L146 66 Q134 34 100 32 Q66 34 54 66 Z' },
+          '慵懒厌世感': { color: '#334155', back: 'M46 74 Q42 122 58 132 L142 132 Q158 122 154 74 Q148 28 100 28 Q52 28 46 74 Z', bangs: 'M52 68 Q82 56 102 68 Q124 54 148 68 Q138 36 100 34 Q62 36 52 68 Z' }
+        }[aura];
+
+        // 眼神与嘴型按气场区分
+        let eyesSvg = '';
+        let mouthSvg = '';
+        if (aura === '清冷疏离') {
+          eyesSvg = `
+            <ellipse cx="80" cy="84" rx="7" ry="6.5" fill="#1E1B4B"/>
+            <ellipse cx="120" cy="84" rx="7" ry="6.5" fill="#1E1B4B"/>
+            <circle cx="82" cy="81.5" r="2.2" fill="#FFF"/>
+            <circle cx="122" cy="81.5" r="2.2" fill="#FFF"/>
+            <path d="M70 74 Q80 71 89 75" stroke="#1E1B4B" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M111 75 Q120 71 130 74" stroke="#1E1B4B" stroke-width="2" fill="none" stroke-linecap="round"/>
+          `;
+          mouthSvg = `<path d="M95 101 Q100 103 105 101" stroke="#BE185D" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+        } else if (aura === '温柔邻家') {
+          eyesSvg = `
+            <circle cx="80" cy="84" r="7.5" fill="#3E2723"/>
+            <circle cx="120" cy="84" r="7.5" fill="#3E2723"/>
+            <circle cx="82.5" cy="81" r="2.6" fill="#FFF"/>
+            <circle cx="122.5" cy="81" r="2.6" fill="#FFF"/>
+            <circle cx="77" cy="87" r="1.2" fill="#FFF"/>
+            <circle cx="117" cy="87" r="1.2" fill="#FFF"/>
+          `;
+          mouthSvg = `<path d="M93 99 Q100 106 107 99" stroke="#E11D48" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+        } else if (aura === '明艳浓颜') {
+          eyesSvg = `
+            <ellipse cx="80" cy="84" rx="7.5" ry="7" fill="#3B0764"/>
+            <ellipse cx="120" cy="84" rx="7.5" ry="7" fill="#3B0764"/>
+            <circle cx="82.5" cy="81" r="2.5" fill="#FFF"/>
+            <circle cx="122.5" cy="81" r="2.5" fill="#FFF"/>
+            <path d="M70 76 L88 78" stroke="#1E1B4B" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M112 78 L130 76" stroke="#1E1B4B" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="126" cy="92" r="1.4" fill="#4C1D95"/>
+          `;
+          mouthSvg = `<path d="M93 100 Q100 105 107 100" stroke="#DB2777" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+        } else if (aura === '阳光少年感') {
+          eyesSvg = `
+            <path d="M72 85 Q80 77 88 85" stroke="#1E1B4B" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M112 85 Q120 77 128 85" stroke="#1E1B4B" stroke-width="3" fill="none" stroke-linecap="round"/>
+          `;
+          mouthSvg = `<path d="M91 98 Q100 108 109 98 Z" fill="#FB7185" stroke="#BE123C" stroke-width="1.6"/>`;
+        } else {
+          // 慵懒厌世感
+          eyesSvg = `
+            <ellipse cx="80" cy="85" rx="7" ry="5" fill="#1E293B"/>
+            <ellipse cx="120" cy="85" rx="7" ry="5" fill="#1E293B"/>
+            <path d="M71 80 L89 80" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M111 80 L129 80" stroke="#0F172A" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="82" cy="84" r="1.8" fill="#FFF"/>
+            <circle cx="122" cy="84" r="1.8" fill="#FFF"/>
+          `;
+          mouthSvg = `<path d="M94 101 L106 100" stroke="#9D174D" stroke-width="2" stroke-linecap="round"/>`;
+        }
+
+        // 系别专属配饰与背景星轨特效
+        let propSvg = '';
+        if (typeKey === 'blackhole') {
+          propSvg = `
+            <ellipse cx="100" cy="105" rx="76" ry="20" fill="none" stroke="#EC4899" stroke-width="2" stroke-dasharray="6 4" transform="rotate(-14 100 105)"/>
+            <circle cx="164" cy="70" r="8" fill="#0F0B29" stroke="#EC4899" stroke-width="2.2"/>
+            <circle cx="36" cy="118" r="4" fill="#F472B6"/>
+          `;
+        } else if (typeKey === 'kite') {
+          propSvg = `
+            <polygon points="154,38 176,46 160,64" fill="#38BDF8" opacity="0.9"/>
+            <path d="M158 60 Q144 82 152 104" stroke="#BAE6FD" stroke-width="1.6" fill="none" stroke-dasharray="3 3"/>
+            <circle cx="40" cy="52" r="4" fill="#7DD3FC"/>
+          `;
+        } else if (typeKey === 'eclipse') {
+          propSvg = `
+            <polygon points="56,42 66,22 78,38" fill="${hairStyles.color}" stroke="#C084FC" stroke-width="1.8"/>
+            <polygon points="144,42 134,22 122,38" fill="${hairStyles.color}" stroke="#C084FC" stroke-width="1.8"/>
+            <path d="M158 46 A12 12 0 1 0 172 62 A9 9 0 1 1 158 46 Z" fill="#FDE047"/>
+          `;
+        } else if (typeKey === 'sunstorm') {
+          propSvg = `
+            <circle cx="162" cy="48" r="11" fill="#FBBF24"/>
+            <path d="M162 31 V26 M162 70 V65 M145 48 H140 M184 48 H179 M150 36 L146 32 M174 60 L178 64" stroke="#FDE047" stroke-width="2.2" stroke-linecap="round"/>
+          `;
+        } else if (typeKey === 'anchor') {
+          propSvg = `
+            <path d="M158 40 L174 47 V60 C174 70 158 76 158 76 C158 76 142 70 142 60 V47 Z" fill="rgba(16,185,129,0.28)" stroke="#34D399" stroke-width="2.2"/>
+            <path d="M152 58 L156 62 L165 52" stroke="#A7F3D0" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          `;
+        } else if (typeKey === 'diamond') {
+          propSvg = `
+            <polygon points="160,34 174,48 160,68 146,48" fill="rgba(96,165,250,0.32)" stroke="#93C5FD" stroke-width="2"/>
+            <line x1="146" y1="48" x2="174" y2="48" stroke="#BFDBFE" stroke-width="1.5"/>
+          `;
+        } else if (typeKey === 'puppy') {
+          propSvg = `
+            <ellipse cx="52" cy="54" rx="10" ry="18" fill="${hairStyles.color}" transform="rotate(24 52 54)"/>
+            <ellipse cx="148" cy="54" rx="10" ry="18" fill="${hairStyles.color}" transform="rotate(-24 148 54)"/>
+            <path d="M158 46 C158 40 167 40 167 46 C167 40 176 40 176 46 C176 54 167 60 167 60 C167 60 158 54 158 46 Z" fill="#FB7185"/>
+          `;
+        } else {
+          // rose
+          propSvg = `
+            <circle cx="162" cy="54" r="10" fill="#EC4899"/>
+            <circle cx="158" cy="51" r="6" fill="#F472B6"/>
+            <path d="M162 64 Q158 78 152 86" stroke="#34D399" stroke-width="2.2" fill="none"/>
+            <circle cx="38" cy="58" r="3.5" fill="#F9A8D4"/>
+          `;
+        }
+
+        return `
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bgRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${arch.badgeColor}" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#A855F7" stop-opacity="0.1"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="88" fill="url(#bgRing)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+            <path d="${hairStyles.back}" fill="${hairStyles.color}"/>
+            <!-- 身体与穿搭 -->
+            <path d="M64 130 Q64 114 100 114 Q136 114 136 130 L144 172 Q100 182 56 172 Z" fill="${outfit.top}" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+            <path d="M84 116 L100 132 L116 116" fill="none" stroke="${outfit.trim}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="100" cy="144" r="3" fill="${outfit.accent}"/>
+            <circle cx="100" cy="156" r="3" fill="${outfit.accent}"/>
+            <!-- 小手 -->
+            <circle cx="60" cy="152" r="9" fill="#FFE4D6"/>
+            <circle cx="140" cy="152" r="9" fill="#FFE4D6"/>
+            <!-- 头部 -->
+            <rect x="92" y="106" width="16" height="14" rx="6" fill="#FAD2C0"/>
+            <ellipse cx="100" cy="80" rx="44" ry="40" fill="#FFE4D6"/>
+            <!-- 腮红 -->
+            <ellipse cx="70" cy="94" rx="7" ry="4" fill="#FDA4AF" opacity="0.55"/>
+            <ellipse cx="130" cy="94" rx="7" ry="4" fill="#FDA4AF" opacity="0.55"/>
+            ${eyesSvg}
+            ${mouthSvg}
+            <!-- 刘海 -->
+            <path d="${hairStyles.bangs}" fill="${hairStyles.color}"/>
+            ${propSvg}
+            <!-- 星点装饰 -->
+            <circle cx="28" cy="86" r="2.2" fill="#F8FAFC" opacity="0.8"/>
+            <circle cx="174" cy="120" r="2.5" fill="#F8FAFC" opacity="0.7"/>
+          </svg>
+        `;
+      }
+
+      // ================== 9. 6 维雷达图 SVG ==================
+      function buildRadarSvg(norm) {
+        const dims = [
+          { key: 'G', label: '情感重力' },
+          { key: 'D', label: '直球浓度' },
+          { key: 'A', label: '浪漫幻想' },
+          { key: 'S', label: '稳重兜底' },
+          { key: 'R', label: '理智清醒' },
+          { key: 'F', label: '漂浮边界' }
+        ];
+        const cx = 150, cy = 140, maxR = 86;
+        const levels = [0.33, 0.66, 1];
+        let grids = '';
+        levels.forEach(lv => {
+          const pts = dims.map((_, i) => {
+            const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+            return `${(cx + Math.cos(ang) * maxR * lv).toFixed(1)},${(cy + Math.sin(ang) * maxR * lv).toFixed(1)}`;
+          }).join(' ');
+          grids += `<polygon points="${pts}" fill="none" stroke="rgba(248,250,252,0.16)" stroke-width="1"/>`;
+        });
+
+        let axes = '';
+        let labels = '';
+        const dataPts = dims.map((d, i) => {
+          const ang = -Math.PI / 2 + (i * Math.PI * 2) / 6;
+          const ax = cx + Math.cos(ang) * maxR;
+          const ay = cy + Math.sin(ang) * maxR;
+          axes += `<line x1="${cx}" y1="${cy}" x2="${ax.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="rgba(248,250,252,0.14)" stroke-width="1"/>`;
+
+          const lx = cx + Math.cos(ang) * (maxR + 24);
+          const ly = cy + Math.sin(ang) * (maxR + 20) + 4;
+          labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="#CBD5E1" font-size="11.5" font-weight="600">${d.label}</text>`;
+
+          const r = maxR * (norm[d.key] / 100);
+          return `${(cx + Math.cos(ang) * r).toFixed(1)},${(cy + Math.sin(ang) * r).toFixed(1)}`;
+        }).join(' ');
+
+        return `
+          <svg class="radar-svg" viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg">
+            ${grids}
+            ${axes}
+            <polygon points="${dataPts}" fill="rgba(236, 72, 153, 0.34)" stroke="#EC4899" stroke-width="2.4"/>
+            ${labels}
+          </svg>
+        `;
+      }
+
+      // ================== 10. 渲染结果页 ==================
+      function renderResult() {
+        const res = state.result;
+        const arch = res.archetype;
+
+        document.getElementById('archiveMetaRow').innerHTML = `
+          <span class="meta-chip highlight">${escapeHtml(state.nickname)}</span>
+          <span class="meta-chip">${escapeHtml(state.status)}</span>
+          <span class="meta-chip">MBTI · ${escapeHtml(state.mbti)}</span>
+        `;
+
+        document.getElementById('chibiSvgHost').innerHTML = buildChibiSvg(state.aura, state.outfit, arch.id);
+        document.getElementById('resultTitle').textContent = arch.title;
+        document.getElementById('resultTagline').textContent = arch.tagline;
+
+        document.getElementById('gravityLabel').textContent = `地心重力 ${res.gravityPct}%`;
+        document.getElementById('floatLabel').textContent = `漂浮边界 ${res.floatPct}%`;
+        document.getElementById('gravityFill').style.width = `${res.gravityPct}%`;
+        document.getElementById('gravityDesc').textContent =
+          res.gravityPct >= 65
+            ? '你的爱意带有极强向心力，一旦倾心便想把对方牢牢留在身边。'
+            : res.gravityPct <= 35
+              ? '你的爱意轻盈通透，始终为彼此保留呼吸感与独立轨道。'
+              : '你在依恋与独立之间保持着微妙平衡，既能深情也能体面自处。';
+
+        document.getElementById('appearanceTags').innerHTML = `
+          <span class="app-tag">第一眼气场：${escapeHtml(state.aura)}</span>
+          <span class="app-tag">日常穿搭：${escapeHtml(state.outfit)}</span>
+        `;
+        document.getElementById('appearanceBody').textContent = res.appearanceText;
+
+        document.getElementById('radarHost').innerHTML = buildRadarSvg(res.norm);
+        const dimMeta = [
+          ['G', '情感重力'], ['F', '漂浮边界'],
+          ['D', '直球浓度'], ['R', '理智清醒'],
+          ['A', '浪漫幻想'], ['S', '稳重兜底']
+        ];
+        document.getElementById('dimGrid').innerHTML = dimMeta.map(([k, name]) => `
+          <div class="dim-item"><span>${name}</span><strong>${res.norm[k]}%</strong></div>
+        `).join('');
+
+        document.getElementById('mbtiCommentBody').textContent = res.mbtiComment;
+
+        document.getElementById('manualList').innerHTML = `
+          <div class="manual-row"><strong>✦ 灵魂共振伴侣</strong>${arch.partner}</div>
+          <div class="manual-row"><strong>✦ 心动开关</strong>${arch.trigger}</div>
+          <div class="manual-row"><strong>✦ 恋爱雷区</strong>${arch.taboo}</div>
+          <div class="manual-row"><strong>✦ 相处说明书</strong>${arch.advice}</div>
+        `;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+
+      // ================== 11. 高清长图海报导出（纯原生 Canvas） ==================
+      let generatedPosterDataUrl = '';
+
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+        const chars = text.split('');
+        let line = '';
+        let curY = y;
+        for (let i = 0; i < chars.length; i++) {
+          const test = line + chars[i];
+          if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+            ctx.fillText(line, x, curY);
+            line = chars[i];
+            curY += lineHeight;
+          } else {
+            line = test;
+          }
+        }
+        if (line) {
+          ctx.fillText(line, x, curY);
+          curY += lineHeight;
+        }
+        return curY;
+      }
+
+      function measureWrappedHeight(ctx, text, maxWidth, lineHeight) {
+        const chars = text.split('');
+        let line = '';
+        let lines = 1;
+        for (let i = 0; i < chars.length; i++) {
+          const test = line + chars[i];
+          if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+            lines++;
+            line = chars[i];
+          } else {
+            line = test;
+          }
+        }
+        return lines * lineHeight;
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function generatePosterImage() {
+        const res = state.result;
+        const arch = res.archetype;
+        const W = 840;
+
+        // 预先测算动态高度
+        const measureCanvas = document.createElement('canvas');
+        const mCtx = measureCanvas.getContext('2d');
+        mCtx.font = '24px "PingFang SC", sans-serif';
+        const appH = measureWrappedHeight(mCtx, res.appearanceText, 700, 36);
+        const mbtiH = measureWrappedHeight(mCtx, res.mbtiComment, 700, 36);
+        const adviceH = measureWrappedHeight(mCtx, `灵魂伴侣：${arch.partner} ｜ 心动开关：${arch.trigger} ｜ 雷区：${arch.taboo} ｜ 建议：${arch.advice}`, 700, 36);
+        const H = 1040 + appH + mbtiH + adviceH;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // 宇宙背景
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, '#0E0B24');
+        bgGrad.addColorStop(0.5, '#14112E');
+        bgGrad.addColorStop(1, '#1E1645');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 装饰星点
+        for (let i = 0; i < 60; i++) {
+          ctx.fillStyle = `rgba(248,250,252,${(Math.random() * 0.5 + 0.2).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 2 + 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 顶部档案标题
+        ctx.fillStyle = '#F472B6';
+        ctx.font = 'bold 20px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✦ 宿命理想型档案 · 专属恋爱画像 ✦', W / 2, 56);
+
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '20px "PingFang SC", sans-serif';
+        ctx.fillText(`${state.nickname}  |  ${state.status}  |  MBTI: ${state.mbti}`, W / 2, 94);
+
+        // 将 Q 版 SVG 转为图片绘制到海报
+        const svgStr = buildChibiSvg(state.aura, state.outfit, arch.id);
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, (W - 240) / 2, 118, 240, 240);
+          URL.revokeObjectURL(url);
+
+          // 系别称号
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 36px "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(arch.title, W / 2, 404);
+
+          ctx.fillStyle = '#CBD5E1';
+          ctx.font = '21px "PingFang SC", sans-serif';
+          ctx.fillText(arch.tagline, W / 2, 442);
+
+          // 重力 vs 漂浮进度条卡片
+          drawRoundRect(ctx, 48, 474, W - 96, 98, 18);
+          ctx.fillStyle = 'rgba(255,255,255,0.06)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#F472B6';
+          ctx.font = 'bold 22px "PingFang SC", sans-serif';
+          ctx.fillText(`地心重力 ${res.gravityPct}%`, 76, 514);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#38BDF8';
+          ctx.fillText(`漂浮边界 ${res.floatPct}%`, W - 76, 514);
+
+          drawRoundRect(ctx, 76, 532, W - 152, 18, 9);
+          ctx.fillStyle = 'rgba(56,189,248,0.35)';
+          ctx.fill();
+
+          const fillW = Math.max(24, ((W - 152) * res.gravityPct) / 100);
+          drawRoundRect(ctx, 76, 532, fillW, 18, 9);
+          const barG = ctx.createLinearGradient(76, 0, 76 + fillW, 0);
+          barG.addColorStop(0, '#EC4899');
+          barG.addColorStop(1, '#A855F7');
+          ctx.fillStyle = barG;
+          ctx.fill();
+
+          // 6 维横向数据条
+          let curY = 602;
+          drawRoundRect(ctx, 48, curY, W - 96, 178, 18);
+          ctx.fillStyle = 'rgba(255,255,255,0.05)';
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 22px "PingFang SC", sans-serif';
+          ctx.fillText('✦ 6 维恋爱引力分布', 72, curY + 38);
+
+          const dims = [
+            ['情感重力', res.norm.G], ['漂浮边界', res.norm.F],
+            ['直球浓度', res.norm.D], ['理智清醒', res.norm.R],
+            ['浪漫幻想', res.norm.A], ['稳重兜底', res.norm.S]
+          ];
+          dims.forEach(([name, val], i) => {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            const dx = 72 + col * 365;
+            const dy = curY + 76 + row * 38;
+            ctx.fillStyle = '#CBD5E1';
+            ctx.font = '20px "PingFang SC", sans-serif';
+            ctx.fillText(`${name} ${val}%`, dx, dy);
+            drawRoundRect(ctx, dx + 138, dy - 14, 185, 12, 6);
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.fill();
+            drawRoundRect(ctx, dx + 138, dy - 14, (185 * val) / 100, 12, 6);
+            ctx.fillStyle = '#EC4899';
+            ctx.fill();
+          });
+
+          curY += 202;
+
+          // 外貌画像块
+          drawRoundRect(ctx, 48, curY, W - 96, appH + 84, 18);
+          ctx.fillStyle = 'rgba(255,255,255,0.05)';
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#F9A8D4';
+          ctx.font = 'bold 23px "PingFang SC", sans-serif';
+          ctx.fillText(`✦ 专属外貌与视觉画像（${state.aura} · ${state.outfit}）`, 72, curY + 42);
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = '24px "PingFang SC", sans-serif';
+          wrapCanvasText(ctx, res.appearanceText, 72, curY + 84, 700, 36);
+          curY += appH + 106;
+
+          // MBTI 修正评语块
+          drawRoundRect(ctx, 48, curY, W - 96, mbtiH + 84, 18);
+          ctx.fillStyle = 'rgba(255,255,255,0.05)';
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#C084FC';
+          ctx.font = 'bold 23px "PingFang SC", sans-serif';
+          ctx.fillText('✦ MBTI 恋爱修正评语', 72, curY + 42);
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = '24px "PingFang SC", sans-serif';
+          wrapCanvasText(ctx, res.mbtiComment, 72, curY + 84, 700, 36);
+          curY += mbtiH + 106;
+
+          // 恋爱使用说明书
+          const manualStr = `灵魂伴侣：${arch.partner} ｜ 心动开关：${arch.trigger} ｜ 雷区：${arch.taboo} ｜ 建议：${arch.advice}`;
+          drawRoundRect(ctx, 48, curY, W - 96, adviceH + 84, 18);
+          ctx.fillStyle = 'rgba(255,255,255,0.05)';
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#38BDF8';
+          ctx.font = 'bold 23px "PingFang SC", sans-serif';
+          ctx.fillText('✦ 灵魂伴侣与恋爱说明书', 72, curY + 42);
+          ctx.fillStyle = '#E2E8F0';
+          ctx.font = '24px "PingFang SC", sans-serif';
+          wrapCanvasText(ctx, manualStr, 72, curY + 84, 700, 36);
+
+          generatedPosterDataUrl = canvas.toDataURL('image/png');
+          document.getElementById('posterPreviewImg').src = generatedPosterDataUrl;
+          document.getElementById('posterModal').classList.add('open');
+        };
+        img.src = url;
+      }
+
+      document.getElementById('savePosterBtn').addEventListener('click', () => {
+        if (!state.result) return;
+        showToast('正在生成高清画像长图...');
+        generatePosterImage();
+      });
+
+      document.getElementById('downloadPosterBtn').addEventListener('click', () => {
+        if (!generatedPosterDataUrl) return;
+        const a = document.createElement('a');
+        a.href = generatedPosterDataUrl;
+        a.download = `恋爱画像_${state.nickname}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('已触发下载');
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', () => {
+        document.getElementById('posterModal').classList.remove('open');
+      });
+
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        state.currentQ = 0;
+        state.answers.fill(null);
+        state.result = null;
+        switchScene('scene-step1');
+      });
+    })();
+  </script>
+</body>
+</html>
